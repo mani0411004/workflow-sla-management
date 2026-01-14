@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>🎫 Create Service Request</h2>
+    <p style="color: #666; margin-top: 0; margin-bottom: 20px;">
+        Submit a new request. SLA deadline will be calculated based on priority.
+    </p>
+    
+    <form method="post">
+        <!-- Title Field -->
+        <div style="margin-bottom: 20px;">
+            <label for="title" style="font-weight: bold; display: block; margin-bottom: 5px;">Request Title *</label>
+            <input 
+                type="text" 
+                name="title" 
+                value="{{ title or '' }}"
+                placeholder="e.g., Need access to Jira for new hire" 
+                style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.95em;"
+                required
+                minlength="5"
+                maxlength="200"
+            >
+            <small style="color: #999; font-size: 0.8em;">Minimum 5 characters, maximum 200</small>
+        </div>
+
+        <!-- Priority Field -->
+        <div style="margin-bottom: 20px;">
+            <label for="priority" style="font-weight: bold; display: block; margin-bottom: 5px;">Priority Level *</label>
+            <p style="color: #666; font-size: 0.85em; margin: 5px 0; padding: 10px; background: #f0f8ff; border-left: 3px solid #007bff; border-radius: 3px;">
+                📌 <strong>Priority determines SLA deadline:</strong> High = 4 hrs, Medium = 24 hrs, Low = 48 hrs
+            </p>
+            <select name="priority" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.95em;">
+                <option value="High">🔴 High Priority (Blocks work, 4-hour SLA)</option>
+                <option value="Medium" selected>🟡 Medium Priority (Standard, 24-hour SLA)</option>
+                <option value="Low">🟢 Low Priority (Non-urgent, 48-hour SLA)</option>
+            </select>
+        </div>
+
+        <!-- Description Field -->
+        <div style="margin-bottom: 20px;">
+            <label for="description" style="font-weight: bold; display: block; margin-bottom: 5px;">Description *</label>
+            <textarea 
+                name="description" 
+                rows="8" 
+                placeholder="Provide detailed context..." 
+                style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-family: monospace; font-size: 0.9em; resize: vertical;"
+                required
+                minlength="10"
+                maxlength="5000"
+            >{{ description or '' }}</textarea>
+            <small style="color: #999; font-size: 0.8em;">Minimum 10 characters, maximum 5000</small>
+        </div>
+
+        <!-- Submit Button -->
+        <div style="margin-top: 30px;">
+            <button type="submit" style="background: #007bff; color: white; padding: 12px 24px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.95em;">
+                ✓ Submit Request
+            </button>
+            <a href="{{ url_for('index') }}" style="margin-left: 10px; color: #666; text-decoration: none; padding: 12px 24px; display: inline-block;">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<div class="card" style="background: #f9f9f9; margin-top: 20px;">
+    <h4 style="margin-top: 0;">💡 What Happens Next?</h4>
+    <ul style="color: #666; line-height: 1.8;">
+        <li>Request is logged into the system with a unique ID</li>
+        <li>SLA deadline is automatically calculated based on priority</li>
+        <li>Request appears on management dashboard immediately</li>
+        <li>Status changes and SLA health are monitored in real-time</li>
+        <li>If SLA is breached, request is auto-escalated for management review</li>
+    </ul>
+</div>
+{% endblock %}

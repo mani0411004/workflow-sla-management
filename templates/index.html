@@ -1,0 +1,151 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<!-- ============================================================================
+     MANAGEMENT DASHBOARD
+     Enterprise-grade operational visibility for managers and admins
+     ============================================================================ -->
+
+<div class="card">
+    <h2>🎯 Management Dashboard</h2>
+    <p style="color: #666; font-size: 0.9em; margin-top: 0;">Real-time operational metrics and SLA health overview</p>
+    
+    <!-- Primary KPIs -->
+    <div style="display: flex; justify-content: space-around; text-align: center; flex-wrap: wrap; margin-top: 20px;">
+        <div style="margin: 15px; min-width: 120px;">
+            <h3 style="margin: 0; font-size: 2.5em;">{{ metrics.total }}</h3>
+            <p style="color: #666; font-size: 0.9em; margin-top: 5px;">Total Requests</p>
+        </div>
+        <div style="margin: 15px; min-width: 120px;">
+            <h3 style="margin: 0; font-size: 2.5em; color: #28a745;">{{ metrics.compliance_pct }}%</h3>
+            <p style="color: #666; font-size: 0.9em; margin-top: 5px;">SLA Compliance</p>
+        </div>
+        <div style="margin: 15px; min-width: 120px;">
+            <h3 style="margin: 0; font-size: 2.5em; color: #dc3545;">{{ metrics.breached }}</h3>
+            <p style="color: #666; font-size: 0.9em; margin-top: 5px;">SLA Breached</p>
+        </div>
+        <div style="margin: 15px; min-width: 120px;">
+            <h3 style="margin: 0; font-size: 2.5em; color: #ff8c00;">{{ metrics.escalated }}</h3>
+            <p style="color: #666; font-size: 0.9em; margin-top: 5px;">Escalated</p>
+        </div>
+    </div>
+</div>
+
+<!-- Secondary Breakdown Metrics -->
+<div class="card">
+    <h3>Request Distribution</h3>
+    <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 20px;">
+        
+        <!-- By Status -->
+        <div style="min-width: 200px;">
+            <h4 style="margin-bottom: 12px; color: #333;">By Status</h4>
+            {% if metrics.by_status %}
+                {% for status, count in metrics.by_status.items() %}
+                <div style="margin-bottom: 8px; display: flex; justify-content: space-between;">
+                    <span style="color: #555;">{{ status }}</span>
+                    <span style="font-weight: bold; color: #007bff;">{{ count }}</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: #999; font-size: 0.9em;">No requests yet</p>
+            {% endif %}
+        </div>
+
+        <!-- By Priority -->
+        <div style="min-width: 200px;">
+            <h4 style="margin-bottom: 12px; color: #333;">By Priority</h4>
+            {% if metrics.by_priority %}
+                {% for priority, count in metrics.by_priority.items() %}
+                <div style="margin-bottom: 8px; display: flex; justify-content: space-between;">
+                    <span style="color: #555;">{{ priority }}</span>
+                    <span style="font-weight: bold; color: #007bff;">{{ count }}</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: #999; font-size: 0.9em;">No requests yet</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2>📋 Active Request Queue</h2>
+        <span style="font-size: 0.8em; color: #666;">{{ requests|length }} Total | Sorted: Newest First</span>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Request Details</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>SLA Health</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr class="{% if req.sla_status == 'BREACHED' %}breach-true{% endif %}">
+                <td><strong>#{{ req.id }}</strong></td>
+                <td>
+                    <div style="font-weight: bold;">{{ req.title }}</div>
+                    <div style="font-size: 0.85em; color: #666;">📅 {{ req.created_at }}</div>
+                    {% if req.escalated %}
+                    <span style="background: #dc3545; color: white; padding: 3px 8px; border-radius: 3px; font-size: 0.75em; font-weight: bold;">⚠ ESCALATED</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span style="padding: 4px 10px; border-radius: 12px; font-size: 0.85em; border: 1px solid #ddd; background: #f9f9f9;">
+                        {{ req.priority }}
+                    </span>
+                </td>
+                <td><span class="status-{{ req.status.split()[0] }}">{{ req.status }}</span></td>
+                <td>
+                    {% if req.sla_status == 'BREACHED' %}
+                    <span style="color: #dc3545; font-weight: bold;">🔴 BREACHED</span>
+                    {% elif req.sla_status == 'APPROACHING' %}
+                    <span style="color: #ffc107; font-weight: bold;">🟡 APPROACHING</span>
+                    {% elif req.sla_status == 'COMPLETED' %}
+                    <span style="color: #6c757d;">✓ Completed</span>
+                    {% else %}
+                    <span style="color: #28a745;">🟢 Within SLA</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('manage_request', request_id=req.id) }}" class="btn-small">Manage</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 40px; color: #999;">
+                    No requests in the system. <a href="{{ url_for('create') }}">Create one now</a>.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .btn-small {
+        text-decoration: none;
+        background: #f0f0f0;
+        padding: 6px 12px;
+        border-radius: 4px;
+        color: #333;
+        font-size: 0.9em;
+        border: 1px solid #ccc;
+        display: inline-block;
+    }
+
+    .btn-small:hover {
+        background: #e0e0e0;
+    }
+    
+    .breach-true {
+        background-color: #fff5f5;
+        border-left: 4px solid #dc3545;
+    }
+</style>
+{% endblock %}

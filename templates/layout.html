@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workflow & SLA Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div id="branding">
+                <h1>📊 <span class="highlight">Workflow</span> & SLA Management</h1>
+                <p style="margin: 0; color: #fff; font-size: 0.85em;">Enterprise Service Management System</p>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="{{ url_for('index') }}" style="padding: 8px 16px; border-radius: 4px; display: inline-block;">📈 Dashboard</a></li>
+                    <li><a href="{{ url_for('create') }}" style="padding: 8px 16px; border-radius: 4px; display: inline-block; background: #007bff; color: #ffffff !important;"><span style="color: #ffffff;">➕</span> New Request</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}" style="margin-bottom: 20px;">
+                        {% if category == 'danger' %}
+                            ❌ {{ message }}
+                        {% elif category == 'success' %}
+                            ✅ {{ message }}
+                        {% elif category == 'info' %}
+                            ℹ️ {{ message }}
+                        {% else %}
+                            {{ message }}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Main Content -->
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer style="background: #f9f9f9; border-top: 1px solid #eee; margin-top: 40px; padding: 20px; text-align: center; color: #666; font-size: 0.85em;">
+        <p style="margin: 0;">Workflow & SLA Management System • Built for Enterprise Operations</p>
+    </footer>
