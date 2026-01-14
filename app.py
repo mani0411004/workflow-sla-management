@@ -3,9 +3,61 @@ from database import get_db_connection
 from datetime import datetime, timedelta
 import config
 import os
+import sqlite3
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'enterprise_secret_key')
+
+# --- DATABASE INITIALIZATION (Auto-bootstrap on startup) ---
+
+def init_db():
+    """Ensure all database tables exist. Safe to call multiple times."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    # Create requests table if not exists
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            description TEXT NOT NULL,
+            priority TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Open',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            sla_deadline TIMESTAMP,
+            resolved_at TIMESTAMP,
+            escalated INTEGER DEFAULT 0,
+            assignee_id INTEGER
+        )
+    ''')
+    
+    # Create status_history table if not exists
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS status_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            request_id INTEGER NOT NULL,
+            old_status TEXT,
+            new_status TEXT NOT NULL,
+            changed_by TEXT NOT NULL,
+            changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (request_id) REFERENCES requests(id)
+        )
+    ''')
+    
+    # Create users table if not exists
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL UNIQUE,
+            role TEXT NOT NULL DEFAULT 'Employee'
+        )
+    ''')
+    
+    conn.commit()
+    conn.close()
+
+# Initialize database on app startup
+init_db()
 
 # --- CORE LOGIC FUNCTIONS ---
 
